@@ -153,8 +153,9 @@
   }
 
   // "or instead of X" boxes: the box, its courses, and the edge leaving it
+  const altToggle = document.getElementById('requirement-graph-alternatives');
   const altStore = [];
-  let showAlternatives = true;
+  let showAlternatives = altToggle ? altToggle.checked : false;
   function isAlt(el) {
     const d = el.data;
     return String(d.id).indexOf('alt:') === 0 || String(d.parent || '').indexOf('alt:') === 0 ||
@@ -279,7 +280,6 @@
     }
   });
 
-  const altToggle = document.getElementById('requirement-graph-alternatives');
   if (altToggle) {
     altToggle.addEventListener('change', function () { setAlternatives(altToggle.checked); });
   }
