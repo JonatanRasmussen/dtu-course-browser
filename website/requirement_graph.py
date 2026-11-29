@@ -186,19 +186,60 @@ class RequirementGraph:
         return elements.result()
 
     def _walk_prereqs(self, elements, course, node_id, path):
-        for kind, members in self.groups(course):
-            members = self._live_if_any([(m, inf) for m, inf in members if m not in path])
-            if not members:
+        self._walk_level(elements, [(course, node_id)], path)
+
+    def _walk_level(self, elements, owners, path):
+        """Draw the prerequisites of sibling courses (alternatives of one group, or a lone course).
+
+        Prerequisites of different siblings are alternatives for progressing, so they share a box
+        when each sibling has a single requirement or when their members overlap."""
+        entries = []  # [kind, members, owner node ids, owner count]
+        single = {}
+        for course, node_id in owners:
+            found = self.groups(course)
+            for kind in (MANDATORY, RECOMMENDED):
+                single[(node_id, kind)] = sum(1 for k, _ in found if k == kind) == 1
+            for kind, members in found:
+                members = self._live_if_any([(m, inf) for m, inf in members if m not in path])
+                if members:
+                    entries.append({"kind": kind, "members": members, "owners": [node_id],
+                                    "single": single[(node_id, kind)]})
+        merged = []
+        for entry in entries:
+            target = None
+            for other in merged:
+                if other["kind"] != entry["kind"] or set(other["owners"]) & set(entry["owners"]):
+                    continue
+                overlap = {m for m, _ in other["members"]} & {m for m, _ in entry["members"]}
+                if overlap or (other["single"] and entry["single"]):
+                    target = other
+                    break
+            if target is None:
+                merged.append(entry)
                 continue
+            have = {m for m, _ in target["members"]}
+            for m, inf in entry["members"]:
+                if m not in have:
+                    target["members"].append((m, inf))
+                elif not inf:
+                    target["members"] = [(x, False if x == m else i) for x, i in target["members"]]
+            target["owners"] += entry["owners"]
+            target["single"] = target["single"] and entry["single"]
+        for entry in merged:
+            kind, members = entry["kind"], entry["members"]
             source = elements.add_requirement_group(members, owner_kind=kind)
-            elements.add_edge(source, node_id, kind)
+            for owner in entry["owners"]:
+                elements.add_edge(source, owner, kind)
+            children = []
             for member, inferred in _shown(members):
                 if inferred:
                     continue  # an inferred alternative is shown, but its own prerequisites are not followed
                 instance = elements.member_id(members, member)
                 if instance not in elements.expanded:
                     elements.expanded.add(instance)
-                    self._walk_prereqs(elements, member, instance, path | {member})
+                    children.append((member, instance))
+            if children:
+                self._walk_level(elements, children, path | {m for m, _ in children})
 
     def _walk_unlocks(self, elements, subject, subject_id, depth, offset, page_size=UNLOCK_PAGE_SIZE):
         entries = [e for e in self.unlocks(subject)

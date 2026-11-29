@@ -51,7 +51,13 @@
       if (n.id() !== id) boxes[id].leaves.push(n);
     });
     const ids = Object.keys(boxes);
-    ids.forEach(function (id) { if (!boxes[id].leaves.length) boxes[id].leaves.push(cy.getElementById(id)); });
+    ids.forEach(function (id) {
+      if (!boxes[id].leaves.length) boxes[id].leaves.push(cy.getElementById(id));
+      // the expand/collapse button always closes the stack
+      boxes[id].leaves.sort(function (a, b) {
+        return (a.hasClass('more-members') ? 1 : 0) - (b.hasClass('more-members') ? 1 : 0);
+      });
+    });
 
     const links = [];
     cy.edges().forEach(function (e) {
@@ -146,8 +152,13 @@
 
   function expandGroup(moreNode) {
     const hidden = moreNode.data('hidden') || [];
-    moreNode.remove();
-    cy.add(hidden);
+    if (moreNode.data('expanded')) {
+      hidden.forEach(function (h) { cy.getElementById(h.data.id).remove(); });
+      moreNode.data({ expanded: false, label: '+' + hidden.length + ' more' });
+    } else {
+      cy.add(hidden);
+      moreNode.data({ expanded: true, label: 'Show fewer' });
+    }
     layout();
   }
 

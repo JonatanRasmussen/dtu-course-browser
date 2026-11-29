@@ -94,6 +94,16 @@ def test_large_groups_show_three_courses_and_a_expandable_more_node():
     assert len(more["data"]["hidden"]) == 3
 
 
+def test_prerequisites_of_alternatives_share_a_box_but_not_with_their_parents():
+    rows = [("00001", {"MAND": "00002/00003"}), ("00002", {"MAND": "00004"}), ("00003", {"MAND": "00005"}),
+            ("00004", {}), ("00005", {})]
+    names = {c: c for c, _ in rows}
+    result = RequirementGraph(build_cache(rows, names, {}, {}, COLUMNS)).course_graph("00001")
+    parents = {n["data"]["course"]: n["data"].get("parent") for n in result["nodes"] if "course" in n["data"]}
+    assert len({parents["00002"], parents["00003"]}) == 1  # B and C pick one
+    assert parents["00004"] == parents["00005"]  # B1 and C1 are alternatives to each other
+    assert parents["00004"] != parents["00002"]  # but not grouped with their parents
+
 def test_cycles_terminate(graph):
     result = graph.course_graph("04001")
     assert not result["empty"]
