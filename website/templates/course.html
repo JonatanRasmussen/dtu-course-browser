@@ -220,7 +220,7 @@
                 {% if 10 <= data.MOTIVATION_VOTES or 0==data.MOTIVATION_VOTES %} <td class="align-top"><small
                     class="fs-6 text-muted">({{data.MOTIVATION_VOTES}} evaluations)</small></td>
                   {% else %}
-                  <td class="align-top"><small class="fs-6 text-danger">({{data.MOTIVATION_VOTES}} evaluations) – low
+                  <td class="align-top"><small class="fs-6 text-danger">({{data.MOTIVATION_VOTES}} evaluations) â€“ low
                       sample size!</small></td>
                   {% endif %}
               </tr>
@@ -483,90 +483,57 @@
           </table>
         </li>
         {% endif %}
-        {% if data.LEGACY_RECOMMENDED_PREREQUISITES != 'None' %}
-        <li class="list-group-item" style="overflow: visible;">
-          <table class="table table-sm table-borderless mb-0">
-            <tbody>
-              <tr>
-                <th class="align-top" style="width: 9rem" scope="row">Prerequisites:</th>
-                <td class="align-top" style="overflow: visible;">
-                  {{data.LEGACY_RECOMMENDED_PREREQUISITES|safe}}<br />
-                  <small class="fs-6 text-muted" onclick="toggleInlineGraph('prereq-legacy')" style="cursor: pointer;"><span
-                      id="toggle-prereq-legacy">[Show graph]</span></small>
-                  <div id="graph-container-prereq-legacy" style="display: none; margin-top: 15px; overflow: visible;"></div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <li class="list-group-item" id="requirement-graph-card" data-course="{{data.COURSE}}"
+          data-url="{{ url_for('requirement_graph_api.route_to_requirement_graph', course_number=data.COURSE) }}"
+          style="display: none;">
+          <div class="d-flex justify-content-between align-items-center">
+            <strong>Requirement graph</strong>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="requirement-graph-toggle">Show graph</button>
+          </div>
+          <div id="requirement-graph-body" style="display: none; margin-top: 10px; position: relative;">
+            <div class="small mb-2">
+              <div class="position-relative mb-1" id="requirement-graph-help">
+              <a href="#" class="text-decoration-none" id="requirement-graph-help-toggle">How do I read the graph?</a>
+              <div id="requirement-graph-help-panel" class="border rounded bg-white shadow-sm p-3"
+                style="display: none; position: absolute; z-index: 20; top: 1.6em; left: 0; width: 460px; max-width: 90vw;">
+                <div class="d-flex align-items-center mb-2">
+                  <svg width="70" height="16" class="me-2 flex-shrink-0"><line x1="2" y1="8" x2="60" y2="8" stroke="#6c757d" stroke-width="2"/><polygon points="60,3 68,8 60,13" fill="#6c757d"/></svg>
+                  <span><b>Prerequisite</b>: the course the arrow points to builds on the one it leaves</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                  <svg width="70" height="34" class="me-2 flex-shrink-0"><rect x="2" y="2" width="60" height="30" rx="5" fill="#f8f9fa" stroke="#6c757d"/><rect x="10" y="8" width="44" height="7" rx="2" fill="#adb5bd"/><rect x="10" y="19" width="44" height="7" rx="2" fill="#adb5bd"/></svg>
+                  <span><b>Pick one</b>: any course in the box satisfies the requirement</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                  <svg width="70" height="34" class="me-2 flex-shrink-0"><rect x="2" y="2" width="60" height="30" rx="5" fill="#f8f9fa" stroke="#6c757d" stroke-dasharray="4,3"/><rect x="10" y="8" width="44" height="7" rx="2" fill="#adb5bd"/><rect x="10" y="19" width="44" height="7" rx="2" fill="#adb5bd"/></svg>
+                  <span><b>Dashed box</b>: equivalents inferred from "Not applicable together with"</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                  <svg width="70" height="20" class="me-2 flex-shrink-0"><rect x="2" y="2" width="60" height="16" rx="3" fill="#e9ecef"/></svg>
+                  <span><b>Grey</b>: retired course, only shown when nothing offered can replace it</span>
+                </div>
+                <div class="text-muted">Prerequisites are on the left and courses this one unlocks on the right. Click "+N more" to expand a box, and "Show fewer" to collapse it.</div>
+              </div>
+              </div>
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="requirement-graph-alternatives" autocomplete="off">
+                <label class="form-check-label" for="requirement-graph-alternatives">Show alternatives to {{data.COURSE}}</label>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="requirement-graph-fullscreen"
+              title="Full screen" aria-label="Full screen" style="position: absolute; top: 0; right: 0; z-index: 5;">&#x26F6; Full screen</button>
+            <button type="button" class="btn-close" id="requirement-graph-fullscreen-close" aria-label="Exit full screen"
+              title="Exit full screen (Esc)" style="display: none; position: absolute; top: 12px; right: 16px; z-index: 5;"></button>
+            <style>
+              #requirement-graph-body:fullscreen { background: #fff; padding: 16px; display: flex !important; flex-direction: column; margin-top: 0 !important; }
+              #requirement-graph-body:fullscreen #requirement-graph-canvas { flex: 1 1 auto; height: auto !important; min-height: 0; }
+              #requirement-graph-body:fullscreen #requirement-graph-fullscreen { display: none; }
+              #requirement-graph-body:fullscreen #requirement-graph-fullscreen-close { display: block !important; }
+            </style>
+            <div id="requirement-graph-canvas" style="height: 520px; border: 1px solid #dee2e6; border-radius: 4px;"></div>
+            <div id="requirement-graph-legend" class="small mt-2 d-flex flex-wrap gap-3"></div>
+          </div>
         </li>
-        {% endif %}
-        {% if data.RECOMMENDED_PREREQUISITES != 'None' %}
-        <li class="list-group-item" style="overflow: visible;">
-          <table class="table table-sm table-borderless mb-0">
-            <tbody>
-              <tr>
-                <th class="align-top" style="width: 9rem" scope="row">Prerequisites:</th>
-                <td class="align-top" style="overflow: visible;">
-                  {{data.RECOMMENDED_PREREQUISITES|safe}}<br />
-                  <small class="fs-6 text-muted" onclick="toggleInlineGraph('prereq-recommended')"
-                    style="cursor: pointer;"><span id="toggle-prereq-recommended">[Show graph]</span></small>
-                  <div id="graph-container-prereq-recommended" style="display: none; margin-top: 15px; overflow: visible;">
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </li>
-        {% endif %}
-        {% if data.MANDATORY_PREREQUISITES != 'None' %}
-        <li class="list-group-item" style="overflow: visible;">
-          <table class="table table-sm table-borderless mb-0">
-            <tbody>
-              <tr>
-                <th class="align-top" style="width: 9rem" scope="row">Prerequisites:</th>
-                <td class="align-top" style="overflow: visible;">
-                  {{data.MANDATORY_PREREQUISITES|safe}}<br />
-                  <small class="fs-6 text-muted" onclick="toggleInlineGraph('prereq-mandatory')" style="cursor: pointer;"><span
-                      id="toggle-prereq-mandatory">[Show graph]</span></small>
-                  <div id="graph-container-prereq-mandatory" style="display: none; margin-top: 15px; overflow: visible;"></div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </li>
-        {% endif %}
-        {% if (data.MANDATORY_PREREQUISITES == 'None' and data.RECOMMENDED_PREREQUISITES == 'None') %}
-        <li class="list-group-item" style="overflow: visible;">
-          <table class="table table-sm table-borderless mb-0">
-            <tbody>
-              <tr>
-                <th class="align-top" style="width: 9rem" scope="row">Prerequisites:</th>
-                <td class="align-top" style="overflow: visible;">
-                  No prerequisites required<br />
-                  <div id="graph-container-prereq-none" style="display: none; margin-top: 15px; overflow: visible;"></div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </li>
-        {% endif %}
-        {% if data.SUBSEQUENT_COURSES != 'No other course requires this as a prerequisite' %}
-        <li class="list-group-item" style="overflow: visible;">
-          <table class="table table-sm table-borderless mb-0">
-            <tbody>
-              <tr>
-                <th class="align-top" style="width: 9rem" scope="row">Subsequent:</th>
-                <td class="align-top" style="overflow: visible;">
-                  {{data.SUBSEQUENT_COURSES|safe}}<br />
-                  <small class="fs-6 text-muted" onclick="toggleInlineGraph('subseq')" style="cursor: pointer;"><span
-                      id="toggle-subseq">[Show graph]</span></small>
-                  <div id="graph-container-subseq" style="display: none; margin-top: 15px; overflow: visible;"></div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </li>
-        {% endif %}
         {% if data.SCOPE_AND_FORM != 'None' %}
         <li class="list-group-item">
           <table class="table table-sm table-borderless mb-0">
@@ -1214,566 +1181,10 @@
 
 <!-- Start of custom javascripts -->
 <script src="{{ url_for('static', filename='assets/dist/js/gradegraph.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+<script src="{{ url_for('static', filename='requirement_graph.js') }}"></script>
 <!-- End of custom javascripts -->
 
-<style>
-  /* Friend's CSS adapted for inline tooltips and highlighting */
-  .tooltip-link {
-    position: relative;
-    color: #b50404;
-    text-decoration: none;
-    display: inline-block;
-    padding: 2px;
-    transition: all 0.2s ease;
-  }
-
-  .tooltip-link .tooltip-text {
-    visibility: hidden;
-    opacity: 0;
-    background-color: rgba(255, 255, 255, 0.95);
-    color: black;
-    border: 1px solid #b50404;
-    border-radius: 6px;
-    padding: 5px 10px;
-    position: absolute;
-    z-index: 1000;
-    bottom: 125%;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-    font-weight: normal;
-    white-space: nowrap;
-    box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.15);
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-  }
-
-  .tooltip-link:hover .tooltip-text {
-    visibility: visible;
-    opacity: 1;
-  }
-
-  /* Graph specific table styles */
-  .graph-section-table td {
-    padding: 5px;
-    position: relative;
-    overflow: visible;
-  }
-
-  .graph-section-table {
-    overflow: visible;
-  }
-
-  /* Ensure parent containers allow tooltip overflow */
-  .list-group-item:has(.graph-section-table),
-  .list-group-item:has([id^="graph-container-"]) {
-    overflow: visible !important;
-  }
-
-  /* Graph node highlighting */
-  .tooltip-link.node-highlight {
-    background-color: #ffcccc;
-    border-radius: 3px;
-    font-weight: bold;
-    color: #b50404;
-    box-shadow: 0 0 8px rgba(181, 4, 4, 0.6);
-  }
-
-  .tooltip-link.node-neighbor {
-    background-color: #ffcccc;
-    border-radius: 3px;
-    font-weight: bold;
-    color: #b50404;
-    box-shadow: 0 0 5px rgba(181, 4, 4, 0.4);
-  }
-
-  svg line {
-    transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
-  }
-
-  .edge-highlight {
-    stroke: #b50404 !important;
-    stroke-width: 3 !important;
-    opacity: 1 !important;
-  }
-
-  .edge-dimmed {
-    opacity: 0.2 !important;
-  }
-
-  .node-dimmed {
-    opacity: 0.4 !important;
-  }
-
-  /* Friend's Preview mode for large graphs */
-  .graph-preview-wrapper {
-    position: relative;
-    max-height: 180px;
-    overflow-y: hidden;
-    overflow-x: visible;
-    cursor: pointer;
-    border: 2px dashed #ccc;
-    border-radius: 5px;
-    transition: all 0.3s ease;
-  }
-
-  .graph-preview-wrapper:hover {
-    border-color: #999;
-  }
-
-  .graph-preview-blur {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 80px;
-    background: linear-gradient(to bottom, rgba(248, 249, 250, 0) 0%, rgba(248, 249, 250, 0.95) 70%, rgba(248, 249, 250, 1) 100%);
-    pointer-events: none;
-    z-index: 10;
-  }
-
-  .graph-preview-overlay {
-    position: absolute;
-    bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.7);
-    color: white;
-    padding: 8px 16px;
-    border-radius: 4px;
-    font-size: 13px;
-    z-index: 11;
-    pointer-events: none;
-  }
-
-  .graph-preview-wrapper:hover .graph-preview-overlay {
-    background: rgba(0, 0, 0, 0.85);
-  }
-
-  .graph-expanded {
-    max-height: none !important;
-    overflow: visible !important;
-    cursor: default;
-    border: none;
-  }
-</style>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    let graphData = null;
-    let nameMapping = null;
-    const courseId = "{{data.COURSE}}".trim();
-    const loadedGraphs = {}; // Track which inline graphs have been loaded
-    const graphEdges = {}; // Store edges for each graph for hover interactions
-
-    // Load graph data (shared across all graphs)
-    async function loadGraphData() {
-      if (nameMapping) return true; // Already loaded
-
-      try {
-        const [mapRes, graphRes] = await Promise.all([
-          fetch('https://raw.githubusercontent.com/Marcrulo/DTU-courses-extension/master/jsons/id_to_name.json'),
-          fetch('https://raw.githubusercontent.com/Marcrulo/DTU-courses-extension/master/jsons/graphs.json')
-        ]);
-        if (!mapRes.ok || !graphRes.ok) throw new Error("Network response was not ok");
-        nameMapping = await mapRes.json();
-        const allGraphs = await graphRes.json();
-
-        if (allGraphs[courseId]) {
-          graphData = allGraphs[courseId];
-        } else {
-          graphData = null;
-        }
-        return true;
-      } catch (err) {
-        console.error("Error loading graph data:", err);
-        return false;
-      }
-    }
-
-    // Friend's check if graph is small based on the largest layer size
-    function isGraphSmall(viewType) {
-      if (!graphData) return true;
-
-      const nodes = graphData.nodes || [];
-      let relevantNodes = nodes.filter(n => viewType === 'prereq' ? n.level <= 0 : n.level >= 0);
-
-      // Count nodes per level to find the largest layer
-      const levelCounts = {};
-      for (const node of relevantNodes) {
-        levelCounts[node.level] = (levelCounts[node.level] || 0) + 1;
-      }
-
-      // Consider a graph small if the largest layer has 6 or fewer nodes
-      const maxLayerSize = Math.max(...Object.values(levelCounts), 0);
-      return maxLayerSize <= 6;
-    }
-
-    // Expand graph from preview mode
-    window.expandGraphPreview = function (event, graphId) {
-      if (event) {
-        event.stopPropagation();
-        event.preventDefault();
-      }
-
-      const previewWrapper = document.getElementById(`preview-${graphId}`);
-      if (!previewWrapper) return;
-
-      previewWrapper.classList.add('graph-expanded');
-      previewWrapper.onclick = null;
-
-      const blur = previewWrapper.querySelector('.graph-preview-blur');
-      const overlay = previewWrapper.querySelector('.graph-preview-overlay');
-      if (blur) blur.remove();
-      if (overlay) overlay.remove();
-
-      previewWrapper.style.border = 'none';
-      previewWrapper.style.cursor = 'default';
-    };
-
-    // Toggle inline graph display
-    window.toggleInlineGraph = async function (graphId) {
-      const container = document.getElementById(`graph-container-${graphId}`);
-      const toggle = document.getElementById(`toggle-${graphId}`);
-
-      if (!container || !toggle) return;
-
-      // If already visible, hide it
-      if (container.style.display !== 'none' && container.innerHTML.trim() !== '') {
-        container.style.display = 'none';
-        toggle.textContent = '[Show graph]';
-        return;
-      }
-
-      // Show container
-      container.style.display = 'block';
-      toggle.textContent = '[Hide graph]';
-
-      // If already loaded, don't reload data or redraw
-      if (loadedGraphs[graphId]) return;
-
-      // Show loading indicator
-      container.innerHTML = '<div class="text-center my-3"><div class="spinner-border spinner-border-sm" role="status"></div> Loading graph...</div>';
-
-      // Fetch data
-      const loaded = await loadGraphData();
-      if (!loaded) {
-        container.innerHTML = '<p class="text-danger text-center p-2">Error loading graph data.</p>';
-        return;
-      }
-
-      if (!graphData) {
-        container.innerHTML = `
-          <div class="alert alert-secondary text-center my-2" style="font-size: 0.9em;">
-            <strong>No graph data available for ${courseId}.</strong><br>
-            <small>This feature is provided by the <a href="https://github.com/Marcrulo/DTU-courses-extension" target="_blank">DTU-courses-extension</a>.</small>
-          </div>`;
-        loadedGraphs[graphId] = true;
-        return;
-      }
-
-      const viewType = graphId === 'subseq' ? 'subseq' : 'prereq';
-      const relevantNodes = graphData.nodes.filter(n => viewType === 'prereq' ? n.level <= 0 : n.level >= 0);
-      const nodeCount = relevantNodes.length;
-
-      // Original User's massive graph check
-      if (nodeCount > 50) {
-        container.innerHTML = `
-          <div class="d-flex flex-column align-items-center justify-content-center border rounded p-4 my-2 mx-auto" style="background-color: #f8f9fa; max-width: 400px;">
-            <h5 class="text-danger mb-2">Large graph warning</h5>
-            <p class="text-muted text-center mb-3">
-              This dependency graph contains <strong>${nodeCount}</strong> courses.<br>
-            </p>
-            <button id="show-anyway-${graphId}" class="btn btn-sm btn-outline-danger mt-2">
-              Show anyway
-            </button>
-          </div>
-        `;
-        document.getElementById(`show-anyway-${graphId}`).onclick = function (e) {
-          e.stopPropagation();
-          const isPreview = !isGraphSmall(viewType);
-          renderInlineGraph(container, viewType, graphId, isPreview);
-        };
-      } else {
-        const isPreview = !isGraphSmall(viewType);
-        renderInlineGraph(container, viewType, graphId, isPreview);
-      }
-
-      loadedGraphs[graphId] = true;
-    };
-
-    function renderInlineGraph(container, viewType, graphId, isPreview = false) {
-      const { t_prereq, t_subseq } = buildGrid(graphData);
-
-      const showPrereq = (viewType === 'prereq');
-      const showSubseq = (viewType === 'subseq');
-
-      const svgId = `graph-svg-${graphId}`;
-      const wrapperId = `svg-wrapper-${graphId}`;
-
-      let graphContent = `
-        <div id="${wrapperId}" style="position: relative; min-height: 100px;">
-          <!-- SVG Layer -->
-          <svg id="${svgId}" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index: 0;">
-            <defs>
-              <marker id="arrowhead-${graphId}" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                <polygon points="0 0, 10 3.5, 0 7" fill="rgba(181, 4, 4, 0.3)" />
-              </marker>
-              <marker id="arrowhead-highlight-${graphId}" markerWidth="11" markerHeight="7.7" refX="9.9" refY="3.85" orient="auto">
-                <polygon points="0 0, 11 3.85, 0 7.7" fill="#b50404" />
-              </marker>
-            </defs>
-          </svg>
-
-          <!-- Content Layer -->
-          <div style="position: relative; z-index: 1;">
-            ${showPrereq ? `
-            <div id="prereq-area-${graphId}" style="min-height: 50px;">
-              ${generateTableHTML(t_prereq, 'prereq', graphId)}
-            </div>
-            ` : ''}
-
-            ${showSubseq ? `
-            <div id="subseq-area-${graphId}" style="min-height: 50px;">
-              ${generateTableHTML(t_subseq, 'subseq', graphId)}
-            </div>
-            ` : ''}
-          </div>
-        </div>
-
-        <div class="text-center mt-2" style="font-size: 10px; color: #888;">
-          Made in collaboration with <a href="https://github.com/Marcrulo/DTU-courses-extension" style="color: #888; text-decoration: none;" target="_blank">DTU-courses-extension</a>
-        </div>
-      `;
-
-      if (isPreview) {
-        container.innerHTML = `
-          <div class="graph-preview-wrapper" id="preview-${graphId}" onclick="expandGraphPreview(event, '${graphId}')">
-            ${graphContent}
-            <div class="graph-preview-blur"></div>
-            <div class="graph-preview-overlay">▼ Click to expand full graph ▼</div>
-          </div>
-        `;
-      } else {
-        container.innerHTML = graphContent;
-      }
-
-      // Wait for DOM update to finish before drawing lines
-      setTimeout(() => {
-        if (showPrereq) drawSVGLines(t_prereq, 'prereq', graphId);
-        if (showSubseq) drawSVGLines(t_subseq, 'subseq', graphId);
-
-        setupGraphHoverInteractions(graphId);
-      }, 100);
-    }
-
-    // Set up hover interactions for graph nodes
-    function setupGraphHoverInteractions(graphId) {
-      if (!graphData || !graphData.edges) return;
-
-      graphEdges[graphId] = graphData.edges;
-      const nodes = document.querySelectorAll(`[id$="_prereq_${graphId}"],[id$="_subseq_${graphId}"]`);
-
-      nodes.forEach(nodeLink => {
-        nodeLink.addEventListener('mouseenter', function () {
-          highlightNodeAndNeighbors(this, graphId);
-        });
-
-        nodeLink.addEventListener('mouseleave', function () {
-          clearGraphHighlights(graphId);
-        });
-      });
-    }
-
-    function highlightNodeAndNeighbors(nodeElement, graphId) {
-      const nodeId = nodeElement.id;
-      const courseCode = nodeId.replace(/_prereq_.*|_subseq_.*/, '');
-      const edges = graphEdges[graphId] || [];
-      const connectedNodes = new Set();
-
-      edges.forEach((edge) => {
-        if (edge.source === courseCode) connectedNodes.add(edge.target);
-        else if (edge.target === courseCode) connectedNodes.add(edge.source);
-      });
-
-      const allNodes = document.querySelectorAll(`[id$="_prereq_${graphId}"],[id$="_subseq_${graphId}"]`);
-      const svg = document.getElementById(`graph-svg-${graphId}`);
-      const allEdges = svg ? svg.querySelectorAll('line') : [];
-
-      allNodes.forEach(node => {
-        if (node !== nodeElement) node.classList.add('node-dimmed');
-      });
-      allEdges.forEach(edge => edge.classList.add('edge-dimmed'));
-
-      nodeElement.classList.add('node-highlight');
-      nodeElement.classList.remove('node-dimmed');
-
-      connectedNodes.forEach(connectedId => {
-        const connectedNode = document.getElementById(`${connectedId}_prereq_${graphId}`) ||
-          document.getElementById(`${connectedId}_subseq_${graphId}`);
-        if (connectedNode) {
-          connectedNode.classList.add('node-neighbor');
-          connectedNode.classList.remove('node-dimmed');
-        }
-      });
-
-      allEdges.forEach(edge => {
-        const source = edge.getAttribute('data-source');
-        const target = edge.getAttribute('data-target');
-
-        if (source === courseCode || target === courseCode) {
-          edge.classList.add('edge-highlight');
-          edge.classList.remove('edge-dimmed');
-          edge.setAttribute('marker-end', `url(#arrowhead-highlight-${graphId})`);
-        }
-      });
-    }
-
-    function clearGraphHighlights(graphId) {
-      const allNodes = document.querySelectorAll(`[id$="_prereq_${graphId}"], [id$="_subseq_${graphId}"]`);
-      const svg = document.getElementById(`graph-svg-${graphId}`);
-      const allEdges = svg ? svg.querySelectorAll('line') : [];
-
-      allNodes.forEach(node => {
-        node.classList.remove('node-highlight', 'node-neighbor', 'node-dimmed');
-      });
-      allEdges.forEach(edge => {
-        edge.classList.remove('edge-highlight', 'edge-dimmed');
-        edge.setAttribute('marker-end', `url(#arrowhead-${graphId})`);
-      });
-    }
-
-    function buildGrid(graph) {
-      if (!graph) return { t_prereq: [], t_subseq: [] };
-      const { max_subseq = 0, max_prereq = 0, subseq_height = 0, prereq_height = 0 } = graph;
-      let t_prereq = Array.from({ length: prereq_height }, () => Array(max_prereq + 1).fill(null));
-      let t_subseq = Array.from({ length: subseq_height }, () => Array(max_subseq + 1).fill(null));
-      const rowTrackerP = {};
-      const rowTrackerS = {};
-
-      for (const { id, level } of graph.nodes) {
-        if (level < 0) {
-          if (!(level in rowTrackerP)) rowTrackerP[level] = 0;
-          t_prereq[rowTrackerP[level]][max_prereq + level] = id;
-          rowTrackerP[level]++;
-        } else if (level > 0) {
-          if (!(level in rowTrackerS)) rowTrackerS[level] = 0;
-          t_subseq[rowTrackerS[level]][level] = id;
-          rowTrackerS[level]++;
-        }
-      }
-      if (prereq_height > 0) t_prereq[0][max_prereq] = courseId;
-      if (subseq_height > 0) t_subseq[0][0] = courseId;
-
-      for (let row of t_prereq) for (let j = 1; j < row.length; j += 2) row.splice(j, 0, null);
-      for (let row of t_subseq) for (let j = 1; j < row.length; j += 2) row.splice(j, 0, null);
-
-      const centerCols = (table) => {
-        const rows = table.length, cols = table[0]?.length || 0;
-        for (let c = 0; c < cols; c++) {
-          let vals = [];
-          for (let r = 0; r < rows; r++) if (table[r][c] !== null) vals.push(table[r][c]);
-          if (!vals.length) continue;
-          vals.sort();
-          const pad = Math.floor((rows - vals.length) / 2);
-          for (let r = 0; r < rows; r++) table[r][c] = (r >= pad && r < pad + vals.length) ? vals[r - pad] : null;
-        }
-      };
-      centerCols(t_prereq);
-      centerCols(t_subseq);
-      return { t_prereq, t_subseq };
-    }
-
-    function generateTableHTML(grid, type, graphId) {
-      const labelMap = { prereq: "prerequisite", subseq: "subsequent" };
-      const label = labelMap[type] || type;
-      if (!grid || grid.length === 0 || grid.every(r => r.every(c => c === null))) {
-        return `<div class="text-center text-muted font-italic my-3">No ${label} courses found.</div>`;
-      }
-      const suffix = `_${type}_${graphId}`;
-      let html = `<table class="graph-section-table" style="width:100%; border-collapse: separate; margin: 0 auto;">`;
-      grid.forEach(row => {
-        html += `<tr>`;
-        row.forEach((cell, idx) => {
-          const width = idx % 2 === 0 ? '60px' : '40px';
-          let content = '';
-          if (cell) {
-            const name = (nameMapping && nameMapping[cell]) ? nameMapping[cell] : "Unknown Course";
-            const isCurrent = cell === courseId;
-            const style = isCurrent ? "font-weight:bold; text-decoration:underline;" : "";
-            content = `<a href="/course/${cell}" class="tooltip-link" id="${cell}${suffix}" style="${style}">${cell}<span class="tooltip-text">${name}</span></a>`;
-          }
-          html += `<td style="width:${width}; text-align:center; vertical-align:middle; height: 50px;">${content}</td>`;
-        });
-        html += `</tr>`;
-      });
-      html += `</table>`;
-      return html;
-    }
-
-    function drawSVGLines(grid, type, graphId) {
-      if (!grid || !graphData || !graphData.edges) return;
-      const suffix = `_${type}_${graphId}`;
-      const svg = document.getElementById(`graph-svg-${graphId}`);
-      const wrapper = document.getElementById(`svg-wrapper-${graphId}`);
-      if (!wrapper || !svg) return;
-
-      const wrapperRect = wrapper.getBoundingClientRect();
-
-      graphData.edges.forEach(edge => {
-        const startElem = document.getElementById(edge.source + suffix);
-        const endElem = document.getElementById(edge.target + suffix);
-
-        if (startElem && endElem) {
-          const startRect = startElem.getBoundingClientRect();
-          const endRect = endElem.getBoundingClientRect();
-
-          const startCenterX = startRect.left + startRect.width / 2;
-          const startCenterY = startRect.top + startRect.height / 2;
-          const endCenterX = endRect.left + endRect.width / 2;
-          const endCenterY = endRect.top + endRect.height / 2;
-
-          let x1, y1, x2, y2;
-          const gap = 6;
-
-          y1 = startCenterY - wrapperRect.top;
-          y2 = endCenterY - wrapperRect.top;
-
-          if (endCenterX > startCenterX + 10) {
-            x1 = (startRect.right + gap) - wrapperRect.left;
-            x2 = (endRect.left - gap) - wrapperRect.left;
-          } else if (startCenterX > endCenterX + 10) {
-            x1 = (startRect.left - gap) - wrapperRect.left;
-            x2 = (endRect.right + gap) - wrapperRect.left;
-          } else {
-            x1 = startCenterX - wrapperRect.left;
-            x2 = endCenterX - wrapperRect.left;
-            if (endCenterY > startCenterY) {
-              y1 = (startRect.bottom + gap) - wrapperRect.top;
-              y2 = (endRect.top - gap) - wrapperRect.top;
-            } else {
-              y1 = (startRect.top - gap) - wrapperRect.top;
-              y2 = (endRect.bottom + gap) - wrapperRect.top;
-            }
-          }
-
-          const newLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          newLine.setAttribute('x1', x1);
-          newLine.setAttribute('y1', y1);
-          newLine.setAttribute('x2', x2);
-          newLine.setAttribute('y2', y2);
-          newLine.setAttribute('stroke', 'rgba(100, 100, 100, 0.4)');
-          newLine.setAttribute('stroke-width', '2');
-          newLine.setAttribute('marker-end', `url(#arrowhead-${graphId})`);
-          newLine.setAttribute('data-source', edge.source);
-          newLine.setAttribute('data-target', edge.target);
-
-          svg.appendChild(newLine);
-        }
-      });
-    }
-  });
-</script>
 
 <br>
 <br>
