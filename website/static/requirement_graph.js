@@ -143,11 +143,37 @@
 
   function mergeElements(data) {
     const fresh = data.nodes.concat(data.edges).filter(function (el) { return cy.getElementById(el.data.id).empty(); });
-    cy.add(fresh);
+    fresh.filter(isAlt).forEach(function (el) { altStore.push(el); });
+    cy.add(showAlternatives ? fresh : fresh.filter(function (el) { return !isAlt(el); }));
     Object.keys(data.updates || {}).forEach(function (id) {
       const node = cy.getElementById(id);
       if (!node.empty()) node.data(data.updates[id]);
     });
+  }
+
+  // "or instead of X" boxes: the box, its courses, and the edge leaving it
+  const altStore = [];
+  let showAlternatives = true;
+  function isAlt(el) {
+    const d = el.data;
+    return String(d.id).indexOf('alt:') === 0 || String(d.parent || '').indexOf('alt:') === 0 ||
+      String(d.source || '').indexOf('alt:') === 0;
+  }
+
+  function setAlternatives(show) {
+    showAlternatives = show;
+    if (!cy) return;
+    if (show) {
+      const nodes = altStore.filter(function (el) { return !el.data.source; });
+      const edges = altStore.filter(function (el) { return el.data.source; });
+      cy.add(nodes.filter(function (el) { return cy.getElementById(el.data.id).empty(); }));
+      cy.add(edges.filter(function (el) {
+        return cy.getElementById(el.data.id).empty() && !cy.getElementById(el.data.target).empty();
+      }));
+    } else {
+      cy.elements().filter(function (el) { return isAlt({ data: el.data() }); }).remove();
+    }
+    layout();
   }
 
   function expandGroup(moreNode) {
@@ -163,9 +189,11 @@
   }
 
   function initGraph() {
+    const initial = payload.nodes.concat(payload.edges);
+    initial.filter(isAlt).forEach(function (el) { altStore.push(el); });
     cy = cytoscape({
       container: document.getElementById('requirement-graph-canvas'),
-      elements: payload.nodes.concat(payload.edges),
+      elements: showAlternatives ? initial : initial.filter(function (el) { return !isAlt(el); }),
       style: style,
       wheelSensitivity: 0.3,
     });
@@ -200,6 +228,26 @@
       if (!cy) initGraph(); else { cy.resize(); layout(); }
     }
   });
+
+  const altToggle = document.getElementById('requirement-graph-alternatives');
+  if (altToggle) {
+    altToggle.addEventListener('change', function () { setAlternatives(altToggle.checked); });
+  }
+
+  const helpToggle = document.getElementById('requirement-graph-help-toggle');
+  const helpPanel = document.getElementById('requirement-graph-help-panel');
+  if (helpToggle && helpPanel) {
+    const setHelp = function (show) { helpPanel.style.display = show ? 'block' : 'none'; };
+    helpToggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      setHelp(helpPanel.style.display === 'none');
+    });
+    helpToggle.addEventListener('mouseenter', function () { setHelp(true); });
+    helpToggle.parentElement.addEventListener('mouseleave', function () { setHelp(false); });
+    document.addEventListener('click', function (e) {
+      if (!helpToggle.parentElement.contains(e.target)) setHelp(false);
+    });
+  }
 
   fetch(url)
     .then(function (r) { return r.ok ? r.json() : null; })

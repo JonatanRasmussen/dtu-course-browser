@@ -575,11 +575,38 @@
             <button type="button" class="btn btn-sm btn-outline-secondary" id="requirement-graph-toggle">Show graph</button>
           </div>
           <div id="requirement-graph-body" style="display: none; margin-top: 10px;">
-            <div class="small text-muted mb-2">
-              Prerequisites on the left (courses with none in the first column), courses this one unlocks on the
-              right. Solid = mandatory, dashed = recommended. A box means "pick one": solid outline = stated
-              alternative, dashed outline = equivalent inferred from "Not applicable together with". Click
-              "+N more" to expand a box. Grey = retired course (only shown when nothing offered can replace it).
+            <div class="small mb-2">
+              <div class="position-relative mb-1" id="requirement-graph-help">
+              <a href="#" class="text-decoration-none" id="requirement-graph-help-toggle">How do I read the graph?</a>
+              <div id="requirement-graph-help-panel" class="border rounded bg-white shadow-sm p-3"
+                style="display: none; position: absolute; z-index: 20; top: 1.6em; left: 0; width: 360px; max-width: 100%;">
+                <div class="d-flex align-items-center mb-2">
+                  <svg width="70" height="16" class="me-2"><line x1="2" y1="8" x2="60" y2="8" stroke="#6c757d" stroke-width="2"/><polygon points="60,3 68,8 60,13" fill="#6c757d"/></svg>
+                  <span><b>Required</b> (mandatory prerequisite)</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                  <svg width="70" height="16" class="me-2"><line x1="2" y1="8" x2="60" y2="8" stroke="#6c757d" stroke-width="2" stroke-dasharray="5,3"/><polygon points="60,3 68,8 60,13" fill="#6c757d"/></svg>
+                  <span><b>Recommended</b> prerequisite</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                  <svg width="70" height="34" class="me-2"><rect x="2" y="2" width="60" height="30" rx="5" fill="#f8f9fa" stroke="#6c757d"/><rect x="10" y="8" width="44" height="7" rx="2" fill="#adb5bd"/><rect x="10" y="19" width="44" height="7" rx="2" fill="#adb5bd"/></svg>
+                  <span><b>Pick one</b>: any course in the box satisfies the requirement</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                  <svg width="70" height="34" class="me-2"><rect x="2" y="2" width="60" height="30" rx="5" fill="#f8f9fa" stroke="#6c757d" stroke-dasharray="4,3"/><rect x="10" y="8" width="44" height="7" rx="2" fill="#adb5bd"/><rect x="10" y="19" width="44" height="7" rx="2" fill="#adb5bd"/></svg>
+                  <span><b>Dashed box</b>: equivalents inferred from "Not applicable together with"</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                  <svg width="70" height="20" class="me-2"><rect x="2" y="2" width="60" height="16" rx="3" fill="#e9ecef"/></svg>
+                  <span><b>Grey</b>: retired course, only shown when nothing offered can replace it</span>
+                </div>
+                <div class="text-muted">Prerequisites are on the left and courses this one unlocks on the right. Click "+N more" to expand a box, and "Show fewer" to collapse it.</div>
+              </div>
+              </div>
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="requirement-graph-alternatives" checked>
+                <label class="form-check-label" for="requirement-graph-alternatives">Show alternatives to {{data.COURSE}}</label>
+              </div>
             </div>
             <div id="requirement-graph-canvas" style="height: 520px; border: 1px solid #dee2e6; border-radius: 4px;"></div>
             <div id="requirement-graph-legend" class="small mt-2 d-flex flex-wrap gap-3"></div>
