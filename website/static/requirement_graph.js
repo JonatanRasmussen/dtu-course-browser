@@ -38,6 +38,7 @@
       'target-arrow-color': '#6c757d' } },
     { selector: 'edge.recommended', style: { 'line-style': 'dashed' } },
     { selector: 'edge.inferred', style: { 'line-style': 'dotted' } },
+    { selector: 'node.dim, edge.dim', style: { 'opacity': 0.25 } },
   ];
 
   // Left-to-right layered layout. Courses nothing is required for (roots) all sit in the first column,
@@ -188,6 +189,54 @@
     layout();
   }
 
+  // Focus: hovering a course keeps only its chain of prerequisites and the courses that chain unlocks
+  // at full opacity; everything else is dimmed.
+  function focusOn(start) {
+    const keepNodes = cy.collection().union(start);
+    const keepEdges = cy.collection();
+
+    const up = [start];
+    const seenUp = {};
+    while (up.length) {
+      const node = up.pop();
+      if (seenUp[node.id()]) continue;
+      seenUp[node.id()] = true;
+      node.incomers('edge').forEach(function (edge) {
+        keepEdges.merge(edge);
+        const source = edge.source();
+        keepNodes.merge(source);
+        // a box is a set of alternatives, so every course in it leads onwards
+        source.children().forEach(function (child) { keepNodes.merge(child); up.push(child); });
+        if (!source.isParent()) up.push(source);
+      });
+    }
+
+    const down = [start];
+    const seenDown = {};
+    while (down.length) {
+      const node = down.pop();
+      if (seenDown[node.id()]) continue;
+      seenDown[node.id()] = true;
+      const origins = node.parent().nonempty() ? node.union(node.parent()) : node;
+      origins.outgoers('edge').forEach(function (edge) {
+        keepEdges.merge(edge);
+        const target = edge.target();
+        keepNodes.merge(target);
+        down.push(target);
+      });
+    }
+
+    keepNodes.parents().forEach(function (box) { keepNodes.merge(box); });
+    cy.batch(function () {
+      cy.nodes().not(keepNodes).addClass('dim');
+      cy.edges().not(keepEdges).addClass('dim');
+    });
+  }
+
+  function clearFocus() {
+    cy.batch(function () { cy.elements().removeClass('dim'); });
+  }
+
   function initGraph() {
     const initial = payload.nodes.concat(payload.edges);
     initial.filter(isAlt).forEach(function (el) { altStore.push(el); });
@@ -216,8 +265,9 @@
     cy.on('mouseover', 'node', function (evt) {
       const d = evt.target.data();
       if (d.name) cy.container().title = d.course ? d.course + ' ' + d.name : d.name;
+      if (d.course && !evt.target.isParent()) focusOn(evt.target);
     });
-    cy.on('mouseout', 'node', function () { cy.container().title = ''; });
+    cy.on('mouseout', 'node', function () { cy.container().title = ''; clearFocus(); });
   }
 
   toggle.addEventListener('click', function () {
