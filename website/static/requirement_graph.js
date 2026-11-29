@@ -36,7 +36,6 @@
     { selector: 'edge', style: {
       'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'width': 1.5, 'line-color': '#6c757d',
       'target-arrow-color': '#6c757d' } },
-    { selector: 'edge.recommended', style: { 'line-style': 'dashed' } },
     { selector: 'edge.inferred', style: { 'line-style': 'dotted' } },
     { selector: 'node.dim, edge.dim', style: { 'opacity': 0.25 } },
   ];
@@ -134,6 +133,7 @@
     legendEl.innerHTML = '';
     legend.forEach(function (item) {
       const entry = document.createElement('span');
+      entry.style.cssText = 'display:inline-block;margin:0 16px 4px 0;';
       const swatch = document.createElement('span');
       swatch.style.cssText = 'display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;background:' + item.color;
       entry.appendChild(swatch);
