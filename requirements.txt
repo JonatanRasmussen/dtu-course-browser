@@ -9,3 +9,4 @@ requests==2.31.0            # Required for data scraping – Not required for we
 scikit-learn==1.5.2         # Required for recommender embeddings – Not required for website_launch.py
 onnxruntime==1.24.1         # Required for recommender embeddings – Not required for website_launch.py
 tokenizers==0.22.1          # Required for recommender embeddings – Not required for website_launch.py
+pytest==9.2.0               # Tests only (python -m pytest tests)

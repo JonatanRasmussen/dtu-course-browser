@@ -567,6 +567,24 @@
           </table>
         </li>
         {% endif %}
+        <li class="list-group-item" id="requirement-graph-card" data-course="{{data.COURSE}}"
+          data-url="{{ url_for('requirement_graph_api.route_to_requirement_graph', course_number=data.COURSE) }}"
+          style="display: none;">
+          <div class="d-flex justify-content-between align-items-center">
+            <strong>Requirement graph</strong>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="requirement-graph-toggle">Show graph</button>
+          </div>
+          <div id="requirement-graph-body" style="display: none; margin-top: 10px;">
+            <div class="small text-muted mb-2">
+              Prerequisites on the left (courses with none in the first column), courses this one unlocks on the
+              right. Solid = mandatory, dashed = recommended. A box means "pick one": solid outline = stated
+              alternative, dashed outline = equivalent inferred from "Not applicable together with". Click
+              "+N more" to expand a box. Grey = retired course (only shown when nothing offered can replace it).
+            </div>
+            <div id="requirement-graph-canvas" style="height: 520px; border: 1px solid #dee2e6; border-radius: 4px;"></div>
+            <div id="requirement-graph-legend" class="small mt-2 d-flex flex-wrap gap-3"></div>
+          </div>
+        </li>
         {% if data.SCOPE_AND_FORM != 'None' %}
         <li class="list-group-item">
           <table class="table table-sm table-borderless mb-0">
@@ -1214,6 +1232,8 @@
 
 <!-- Start of custom javascripts -->
 <script src="{{ url_for('static', filename='assets/dist/js/gradegraph.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+<script src="{{ url_for('static', filename='requirement_graph.js') }}"></script>
 <!-- End of custom javascripts -->
 
 <style>

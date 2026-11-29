@@ -32,6 +32,9 @@ def create_app():
     from .course_database import course_database
     app.register_blueprint(course_database, url_prefix='/')
 
+    from .requirement_graph_api import requirement_graph_api
+    app.register_blueprint(requirement_graph_api, url_prefix='/')
+
     from .recommender import recommender
     app.register_blueprint(recommender, url_prefix='/')
 
