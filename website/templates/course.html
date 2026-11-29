@@ -490,7 +490,7 @@
             <strong>Requirement graph</strong>
             <button type="button" class="btn btn-sm btn-outline-secondary" id="requirement-graph-toggle">Show graph</button>
           </div>
-          <div id="requirement-graph-body" style="display: none; margin-top: 10px;">
+          <div id="requirement-graph-body" style="display: none; margin-top: 10px; position: relative;">
             <div class="small mb-2">
               <div class="position-relative mb-1" id="requirement-graph-help">
               <a href="#" class="text-decoration-none" id="requirement-graph-help-toggle">How do I read the graph?</a>
@@ -520,6 +520,16 @@
                 <label class="form-check-label" for="requirement-graph-alternatives">Show alternatives to {{data.COURSE}}</label>
               </div>
             </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="requirement-graph-fullscreen"
+              title="Full screen" aria-label="Full screen" style="position: absolute; top: 0; right: 0; z-index: 5;">&#x26F6; Full screen</button>
+            <button type="button" class="btn-close" id="requirement-graph-fullscreen-close" aria-label="Exit full screen"
+              title="Exit full screen (Esc)" style="display: none; position: absolute; top: 12px; right: 16px; z-index: 5;"></button>
+            <style>
+              #requirement-graph-body:fullscreen { background: #fff; padding: 16px; display: flex !important; flex-direction: column; margin-top: 0 !important; }
+              #requirement-graph-body:fullscreen #requirement-graph-canvas { flex: 1 1 auto; height: auto !important; min-height: 0; }
+              #requirement-graph-body:fullscreen #requirement-graph-fullscreen { display: none; }
+              #requirement-graph-body:fullscreen #requirement-graph-fullscreen-close { display: block !important; }
+            </style>
             <div id="requirement-graph-canvas" style="height: 520px; border: 1px solid #dee2e6; border-radius: 4px;"></div>
             <div id="requirement-graph-legend" class="small mt-2 d-flex flex-wrap gap-3"></div>
           </div>

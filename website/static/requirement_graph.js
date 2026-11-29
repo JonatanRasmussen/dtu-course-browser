@@ -280,6 +280,20 @@
     }
   });
 
+  const fullscreenButton = document.getElementById('requirement-graph-fullscreen');
+  const fullscreenClose = document.getElementById('requirement-graph-fullscreen-close');
+  if (fullscreenButton && body.requestFullscreen) {
+    fullscreenButton.addEventListener('click', function () { body.requestFullscreen().catch(function () {}); });
+    fullscreenClose.addEventListener('click', function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+    });
+    document.addEventListener('fullscreenchange', function () {
+      if (cy) { cy.resize(); layout(); }
+    });
+  } else if (fullscreenButton) {
+    fullscreenButton.style.display = 'none'; // browser without the Fullscreen API
+  }
+
   if (altToggle) {
     altToggle.addEventListener('change', function () { setAlternatives(altToggle.checked); });
   }
